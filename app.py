@@ -1,6 +1,7 @@
 """Stateless forecast API with per-process service counters."""
 from collections import Counter
 import json
+from math import exp
 from pathlib import Path
 from threading import Lock
 
@@ -40,10 +41,17 @@ def forecast(scenario: Scenario):
         w = model["weather"].index(scenario.weather)
     except ValueError:
         raise HTTPException(422, "Select a supported zone, day and weather scenario") from None
+    # Same reference categories as train.design: Monday and dry weather.
+    b = model["coefficients"]
+    offset = (b[95+d] if d else 0) + (b[101+w] if w else 0)
+    hourly = [
+        round(exp(b[z*24+h] + offset + (b[104+h] if d >= 5 else 0)), 3)
+        for h in range(24)
+    ]
     with lock:
         counts[scenario.zone] += 1
     return {"version": model["version"], "synthetic": True,
-            "hourly": model["estimates"][z][d][w], "q": model["q"]}
+            "hourly": hourly, "q": model["q"]}
 
 
 class Observation(BaseModel):

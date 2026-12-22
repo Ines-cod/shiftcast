@@ -23,7 +23,7 @@ The model reduced mean absolute error by about 12% on the final four simulated w
 ```mermaid
 flowchart LR
   A[26 simulated weeks] --> B[Poisson regression]
-  B --> C[Calibrated JSON forecast table]
+  B --> C[Fitted coefficients and calibration]
   C --> D[Browser planner]
   C --> E[FastAPI]
   D --> F[Demand shock replay]
@@ -33,7 +33,11 @@ flowchart LR
 1. **Fit** on the first 18 weeks, covering 12,096 zone-hours. A log-link Poisson model learns zone-hour intercepts, weekday and weather effects, and weekend-hour adjustments. Training uses regularised Newton updates in NumPy.
 2. **Calibrate** on the next four weeks. Estimate the 90th percentile of absolute residuals divided by the square root of the expected count. Apply that multiplier to each hourly forecast. Coverage is marginal, not simultaneous across hours.
 3. **Evaluate** on the last four weeks, or 2,688 zone-hours. The stress test replays the first of these weeks with adjusted observations. This is a simulation of forecast degradation, not live monitoring.
-4. **Serve** the complete 4 × 7 × 3 × 24 grid as a small JSON table. All 2,016 supported predictions are precomputed to three decimals. The browser and API read the same file. GitHub Pages runs the static client independently of the Python server.
+4. **Predict at request time.** The browser and FastAPI independently apply the fitted coefficients and inverse log link. An exported grid of 2,016 means serves as a test reference. Both implementations are checked against the training output to three decimals. The public GitHub Pages app runs inference in the browser, so it works independently of the Python server.
+
+## Verification
+
+[View automated checks](https://github.com/Ines-cod/shiftcast/actions/workflows/checks.yml) for browser and API parity, Docker build and container smoke tests. The service runs locally with the commands below. The interactive link above opens the browser version.
 
 ## Run locally
 

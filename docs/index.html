@@ -21,5 +21,5 @@
 <div class="panel"><h2>Prediction error on unseen weeks</h2><p id="sample"></p><div id="bars"></div><p id="coverage"></p></div>
 <div class="panel"><h2>Replay a demand shift</h2><p>Scale observed counts from the first held-out week while keeping forecasts fixed. Positive bias here means demand exceeded the forecast on average.</p><label>Demand change &nbsp; <output id="shiftLabel"></output><br><input type="range" id="shift" min="-40" max="60" step="5" value="0"></label>
 <div class="metrics" aria-live="polite"><div><small>Mean error</small><b id="mae"></b><span>absolute · requests</span></div><div><small>Bias</small><b id="bias"></b><span>observed − forecast</span></div><div><small>Coverage</small><b id="cov"></b><span>within range</span></div></div><p id="status"></p><p>Demo alert threshold · mean absolute error above 1.5 times the full holdout error. This replay is a sensitivity test using the same holdout, not a live service feed.</p></div></section></div></main>
-<footer><span>Ines Mutesi &nbsp; / &nbsp; Shiftcast · v1.0</span><a href="https://github.com/Ines-cod/shiftcast">Explore the code ↗</a></footer>
-<script src="ui.js"></script></body></html>
+<footer><span>Ines Mutesi &nbsp; / &nbsp; Shiftcast · v1.1</span><a href="https://github.com/Ines-cod/shiftcast">Explore the code ↗</a></footer>
+<script src="ui.js?v=1.1"></script></body></html>

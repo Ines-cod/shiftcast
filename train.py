@@ -1,4 +1,4 @@
-"""Train a Poisson GLM on simulated requests and export an exact finite lookup."""
+"""Train a Poisson GLM on simulated requests and export coefficients and a regression test grid."""
 import json
 from pathlib import Path
 import numpy as np
@@ -79,7 +79,7 @@ def train():
                  train=len(fit), calibration=len(cal), test=len(test))
     # First held-out week, chronological order. No real events are used.
     replay = [[float(round(p,3)),int(y)] for p,y in zip(pred[:672], ytest[:672])]
-    obj = dict(version="1.0",zones=ZONES,days=DAYS,weather=WEATHER,
+    obj = dict(version="1.1", coefficients=b.tolist(),zones=ZONES,days=DAYS,weather=WEATHER,
                estimates=table.tolist(),q=float(q),stats=stats,replay=replay)
     OUT.write_text(json.dumps(obj,separators=(",",":"))+"\n")
     print(stats)

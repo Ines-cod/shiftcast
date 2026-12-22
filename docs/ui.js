@@ -5,7 +5,13 @@ const clock = h => String(h).padStart(2,'0')+':00';
 const sum = arr => arr.reduce((a,b)=>a+b,0);
 let model, values, lows, highs, cap;
 function forecast(reset=true){
-  values=model.estimates[$('zone').selectedIndex][$('day').selectedIndex][$('weather').selectedIndex];
+  const [z,d,w]=['zone','day','weather'].map(id=>$(id).selectedIndex);
+  const b=model.coefficients;
+  const offset=(d?b[95+d]:0)+(w?b[101+w]:0);
+  values=Array.from({length:24},(_,h)=>{
+    const mean=Math.exp(b[z*24+h]+offset+(d>=5?b[104+h]:0));
+    return Math.round(1000*mean)/1000;
+  });
   cap=+$('capacity').value;
   lows=values.map(v=>Math.max(0,Math.ceil(v-model.q*Math.sqrt(v))));
   highs=values.map(v=>Math.floor(v+model.q*Math.sqrt(v)));
@@ -72,7 +78,7 @@ function download(){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 async function init(){
-  model=window.SHIFTCAST_DATA||await (await fetch('./model.json')).json();
+  model=window.SHIFTCAST_DATA||await (await fetch('./model.json?v=1.1')).json();
   for(const [id,items,index] of [['zone',model.zones,0],['day',model.days,4],['weather',model.weather,1]]){
     items.forEach(item=>$(id).add(new Option(item,item)));
     $(id).selectedIndex=index;
