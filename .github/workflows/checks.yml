@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt httpx==0.28.1 numpy==2.3.5
@@ -19,6 +19,6 @@ jobs:
           docker build -t shiftcast .
           docker run -d --name planner -p 127.0.0.1:8000:8000 shiftcast
           trap 'docker logs planner; docker rm -f planner' EXIT
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/api/health
           curl -fsS -H 'Content-Type: application/json' -d '{"zone":"Airport","day":"Friday","weather":"Dry"}' http://127.0.0.1:8000/api/forecast | python -c 'import json,sys; assert len(json.load(sys.stdin)["hourly"]) == 24'
           curl -fsS http://127.0.0.1:8000/ | grep -q Shiftcast
